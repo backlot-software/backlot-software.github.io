@@ -17,8 +17,9 @@ const pagefindUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/pag
     prev: false,
     next: false
   }}>
-  <div class="not-content flex flex-col gap-8 pb-8 md:pt-6">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+  <!-- Not `not-content` as a whole, so the AI summary gets Starlight's Markdown styles. -->
+  <div class="flex flex-col gap-8 pb-8 md:pt-6">
+    <div class="not-content flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
       <HomeSearch compact class="flex-1" />
       <button
         type="button"
@@ -29,18 +30,10 @@ const pagefindUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/pag
       </button>
     </div>
 
-    <AiSummary>
-      <p class="m-0">
-        Every scenario fires the built-in <code>Before</code>, <code>Playing</code>, <code>Ending</code> and
-        <code>After</code> events, and you can fire your own with <code>Fire()</code> or <code>FireAsync()</code>. To
-        react to them, implement an <code>ISceneWatcher&lt;TScenario&gt;</code> for a single scenario, or an
-        <code>IBingeWatcher</code> for every scenario, and register it in the <code>Incept</code> method of your
-        Director.
-      </p>
-    </AiSummary>
+    <AiSummary />
 
     <section
-      class="flex flex-col gap-4"
+      class="not-content flex flex-col gap-4"
       aria-labelledby="search-results-title"
       data-search-results
       data-pagefind-url={pagefindUrl}>
@@ -61,6 +54,10 @@ const pagefindUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/pag
 </StarlightPage>
 
 <script>
+  import { isNousaiEnabled, search as searchNousai } from '../scripts/nousai/api';
+  import { renderMarkdown, repairSearchSummary, toSources } from '../scripts/nousai/markdown';
+  import { renderSources } from '../scripts/nousai/sources';
+
   interface PagefindResultData {
     url: string;
     excerpt: string;
@@ -184,28 +181,41 @@ const pagefindUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/pag
     void runSearch();
   });
 
+  // The AI summary only depends on the query, so it isn't refreshed when filters change.
+  const runAiSummary = async () => {
+    const summary = document.querySelector<HTMLElement>('[data-ai-summary]');
+    if (!summary || !isNousaiEnabled || !query) return;
+    const content = summary.querySelector<HTMLElement>('[data-ai-content]')!;
+    const error = summary.querySelector<HTMLElement>('[data-ai-error]')!;
+    const sources = summary.querySelector<HTMLElement>('[data-ai-sources]')!;
+    summary.hidden = false;
+
+    try {
+      const response = await searchNousai(query);
+      if (!response.ai_summary.trim()) {
+        summary.hidden = true;
+        return;
+      }
+      content.replaceChildren(await renderMarkdown(repairSearchSummary(response.ai_summary), response.documents));
+      content.hidden = false;
+      const links = renderSources(toSources(response.documents));
+      sources.querySelector('[data-ai-source-list]')!.replaceChildren(...links);
+      sources.hidden = links.length === 0;
+    } catch (cause) {
+      console.error(cause);
+      error.textContent = 'The AI summary could not be generated. The search results below are still available.';
+      error.hidden = false;
+    } finally {
+      summary.querySelector<HTMLElement>('[data-ai-loading]')!.hidden = true;
+      summary.ariaBusy = 'false';
+    }
+  };
+
   void runSearch();
+  void runAiSummary();
 </script>
 <style is:global>
   :root {
     --sl-content-width: 67.5rem;
-  }
-
-  .sidebar-pane {
-    background-color: var(--color-bg);
-  }
-
-  main > .content-panel:has(#_top) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  main > .content-panel:has(#_top) + .content-panel {
-    border-top: 0;
   }
 </style>
