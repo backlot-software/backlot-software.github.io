@@ -8,6 +8,7 @@ import SearchIcon from '@lucide/astro/icons/search';
 import ThumbsDownIcon from '@lucide/astro/icons/thumbs-down';
 import ThumbsUpIcon from '@lucide/astro/icons/thumbs-up';
 import SourceTemplate from '../components/nousai/SourceTemplate.astro';
+import '../styles/chat.css';
 ---
 
 <StarlightPage
@@ -129,14 +130,3 @@ import SourceTemplate from '../components/nousai/SourceTemplate.astro';
 </StarlightPage>
 
 <script src="../scripts/nousai/chat.ts"></script>
-
-<style is:global>
-  :root {
-    --sl-content-width: 100%;
-  }
-
-  .chat-composer {
-    inset-inline-start: var(--sl-content-inline-start, 0);
-    padding-inline: var(--sl-content-pad-x);
-  }
-</style>
