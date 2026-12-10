@@ -1,13 +1,18 @@
+// @ts-check
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
 import mermaid from 'astro-mermaid';
-// @ts-check
-import { defineConfig } from 'astro/config';
-import { sidebar, siteTitle } from './src/config';
+import { defineConfig, envField } from 'astro/config';
+import { sidebar, siteDescription, siteTitle } from './src/config';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://docs.backlot.software',
+  env: {
+    schema: {
+      PUBLIC_NOUSAI_PROXY_URL: envField.string({ context: 'client', access: 'public', optional: true, url: true })
+    }
+  },
   integrations: [
     mermaid({
       theme: 'dark',
@@ -15,6 +20,7 @@ export default defineConfig({
     }),
     starlight({
       title: siteTitle,
+      description: siteDescription,
       components: {
         Header: './src/components/Navbar.astro',
         Hero: './src/components/HomeHero.astro',

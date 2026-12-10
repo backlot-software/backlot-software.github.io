@@ -26,8 +26,12 @@
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.4",
     "astro-mermaid": "^2.2.0",
+    "dexie": "^4.4.7",
+    "dompurify": "^3.5.1",
+    "marked": "^18.4.1",
     "mermaid": "^12.2.0",
     "sharp": "^0.35.5",
+    "shiki": "^4.6.1",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
