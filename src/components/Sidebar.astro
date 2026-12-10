@@ -21,6 +21,22 @@ const section = sidebar.find(containsCurrent)?.label;
     <style is:inline>
       .sidebar-pane {
         border-inline-end-color: var(--color-border);
+        background-color: var(--color-bg);
+      }
+
+      /* Visually hide the page title panel; the heading stays available to screen readers. */
+      main > .content-panel:has(#_top) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      main > .content-panel:has(#_top) + .content-panel {
+        border-top: 0;
       }
     </style>
   </>
