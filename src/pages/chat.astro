@@ -3,7 +3,7 @@ import { Code } from '@astrojs/starlight/components';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import ArrowRightIcon from '@lucide/astro/icons/arrow-right';
 import BotIcon from '@lucide/astro/icons/bot';
-import CircleAlertIcon from '@lucide/astro/icons/circle-alert';
+import CircleExclamationPointIcon from '@lucide/astro/icons/circle-exclamation-point';
 import SearchIcon from '@lucide/astro/icons/search';
 import ThumbsDownIcon from '@lucide/astro/icons/thumbs-down';
 import ThumbsUpIcon from '@lucide/astro/icons/thumbs-up';
@@ -34,7 +34,7 @@ import SourceTemplate from '../components/nousai/SourceTemplate.astro';
     role="status"
     data-chat-notice
     hidden>
-    <CircleAlertIcon class="mt-0.5 size-4 flex-none text-brand" aria-hidden="true" />
+    <CircleExclamationPointIcon class="mt-0.5 size-4 flex-none text-brand" aria-hidden="true" />
     <p class="m-0">
       <span data-chat-notice-text></span>
       <a href="/chat/" class="font-semibold text-brand">
@@ -92,7 +92,7 @@ import SourceTemplate from '../components/nousai/SourceTemplate.astro';
 
   <template data-chat-error-template>
     <div class="not-content flex items-start gap-2 text-sm text-muted" role="alert">
-      <CircleAlertIcon class="mt-0.5 size-4 flex-none text-brand" aria-hidden="true" />
+      <CircleExclamationPointIcon class="mt-0.5 size-4 flex-none text-brand" aria-hidden="true" />
       <p class="m-0" data-chat-error></p>
     </div>
   </template>
