@@ -10,6 +10,7 @@ export default defineConfig({
   site: 'https://docs.backlot.software',
   env: {
     schema: {
+      PUBLIC_AI_ENABLED: envField.boolean({ context: 'client', access: 'public', default: true }),
       PUBLIC_NOUSAI_PROXY_URL: envField.string({ context: 'client', access: 'public', optional: true, url: true })
     }
   },

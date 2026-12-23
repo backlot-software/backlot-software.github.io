@@ -1,4 +1,4 @@
-import { PUBLIC_NOUSAI_PROXY_URL } from 'astro:env/client';
+import { PUBLIC_AI_ENABLED, PUBLIC_NOUSAI_PROXY_URL } from 'astro:env/client';
 
 /** A document NousAI used to answer a question. */
 export interface NousaiDocument {
@@ -58,8 +58,8 @@ export class NousaiError extends Error {
 
 const baseUrl = PUBLIC_NOUSAI_PROXY_URL?.replace(/\/$/, '');
 
-/** Whether the NousAI proxy is configured for this build. */
-export const isNousaiEnabled = !!baseUrl;
+/** Whether the AI features are switched on and the NousAI proxy is configured for this build. */
+export const isNousaiEnabled = PUBLIC_AI_ENABLED && !!baseUrl;
 
 // Search Agent turns run several retrieval rounds; the proxy itself gives up after 5 minutes.
 const TIMEOUT_MS = 5.5 * 60 * 1000;
