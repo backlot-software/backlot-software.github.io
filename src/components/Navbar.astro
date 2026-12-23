@@ -1,6 +1,8 @@
 ---
 import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import { Image } from 'astro:assets';
+import logo from '../assets/bl.png';
 
 const links = [
   { label: 'Docs', href: '/introduction/' },
@@ -14,7 +16,7 @@ const links = [
     <a
       href="/"
       class="flex items-center gap-2 font-display text-[15px] font-bold tracking-tight text-fg no-underline visited:text-inherit">
-      <img src="/assets/bl.png" alt="Backlot Logo" class="size-7" />
+      <Image src={logo} alt="" width={56} height={56} loading="eager" class="size-7" />
       <span>Backlot</span>
     </a>
   </div>

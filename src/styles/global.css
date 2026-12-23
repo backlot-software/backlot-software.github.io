@@ -35,8 +35,6 @@
   --color-fg: var(--color-gray-100);
   --color-muted: var(--color-gray-400);
   --color-brand: var(--color-accent-200);
-  --color-brand-soft: rgba(249, 0, 147, 0.1);
-  --color-brand-ring: rgba(249, 0, 147, 0.25);
 
   /* Font Family */
   --font-sans: 'Manrope Variable', system-ui, sans-serif;
@@ -58,13 +56,16 @@
   --color-fg: var(--color-gray-900);
   --color-muted: var(--color-gray-500);
   --color-brand: var(--color-accent-600);
-  --color-brand-soft: rgba(193, 0, 113, 0.08);
-  --color-brand-ring: rgba(193, 0, 113, 0.25);
 
   --sl-color-accent-low: #ffd6ee;
 }
 
 @layer base {
+  /* Like Tailwind's preflight, which isn't loaded: keep `hidden` elements hidden even with a display utility. */
+  [hidden]:where(:not([hidden='until-found'])) {
+    display: none !important;
+  }
+
   .header {
     @apply border-b border-border! bg-bg/70! p-0! backdrop-blur-md;
   }

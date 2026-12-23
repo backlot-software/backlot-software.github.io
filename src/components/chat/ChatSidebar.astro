@@ -2,43 +2,70 @@
 import MobileMenuFooter from '@astrojs/starlight/components/MobileMenuFooter.astro';
 import MessageCircleIcon from '@lucide/astro/icons/message-circle';
 import PlusIcon from '@lucide/astro/icons/plus';
-
-// Placeholder conversations until the chat is connected to NousAI.
-const conversations = [
-  { title: 'Logging scenario events', active: true },
-  { title: 'Registering a BingeWatcher' },
-  { title: 'Configuring the Director' },
-  { title: 'Persisted Role Repository setup' },
-  { title: 'GET vs. POST scenarios' }
-];
+import TrashIcon from '@lucide/astro/icons/trash';
 ---
 
 <div class="flex flex-col gap-8 pt-4 md:pt-6">
-  <button
-    type="button"
-    class="flex w-full cursor-pointer items-center gap-1.5 rounded-md border-0 bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-all interact:bg-accent-600">
+  <a
+    href="/chat/"
+    class="flex w-full items-center gap-1.5 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white no-underline transition-all visited:text-white interact:bg-accent-600">
     <PlusIcon class="size-4" aria-hidden="true" />
     New Conversation
-  </button>
+  </a>
 
   <nav class="flex flex-col gap-3" aria-labelledby="recent-conversations-title">
     <h2 id="recent-conversations-title" class="m-0 text-xs font-semibold text-muted">
       Recent Conversations
     </h2>
-    <div class="m-0 flex list-none flex-col gap-2 p-0">
-      {conversations.map(({ title, active }) => (
+    <p class="m-0 px-3 text-sm text-muted" data-chat-list-empty hidden>
+      No conversations yet.
+    </p>
+    <ul class="m-0 flex list-none flex-col gap-2 p-0" data-chat-list></ul>
+    <template data-chat-list-item-template>
+      <li class="group flex items-center rounded-md transition-all has-aria-[current=page]:bg-card">
         <a
-          role="button"
-          aria-current={active ? 'page' : undefined}
-          href="#"
-          class="flex w-full cursor-pointer items-center gap-3 rounded-md border-0 bg-transparent px-3 py-2.5 text-left text-sm text-fg no-underline transition-all visited:text-fg aria-[current=page]:bg-card interact:text-brand">
+          href=""
+          class="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-sm text-fg no-underline transition-all visited:text-fg interact:text-brand"
+          data-chat-link>
           <MessageCircleIcon class="size-4 flex-none" aria-hidden="true" />
-          <span class="truncate">{title}</span>
+          <span class="truncate" data-chat-title></span>
         </a>
-      ))}
-    </div>
+        <button
+          type="button"
+          class="me-1 flex size-8 flex-none cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent p-0 text-muted opacity-0 transition-all group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 interact:text-brand"
+          data-chat-delete>
+          <TrashIcon class="size-4" aria-hidden="true" />
+        </button>
+      </li>
+    </template>
   </nav>
 </div>
+
+<dialog
+  class="m-auto w-[min(24rem,calc(100%-2rem))] overscroll-contain rounded-lg border border-border bg-bg p-5 text-fg backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/50"
+  aria-labelledby="delete-conversation-title"
+  closedby="any"
+  data-chat-delete-dialog>
+  <h1 id="delete-conversation-title" class="m-0 text-base font-semibold">
+    Delete conversation?
+  </h1>
+  <p class="mt-2 mb-0 text-sm text-muted">
+    “<span data-chat-delete-title></span>” will be removed from this browser.
+  </p>
+  <form method="dialog" class="mt-5 flex justify-end gap-2">
+    <button
+      value="cancel"
+      autofocus
+      class="cursor-pointer rounded-md border border-border bg-card px-4 py-2 text-sm font-semibold text-fg interact:border-brand">
+      Cancel
+    </button>
+    <button
+      value="delete"
+      class="cursor-pointer rounded-md border-0 bg-brand px-4 py-2 text-sm font-semibold text-white interact:bg-accent-600">
+      Delete
+    </button>
+  </form>
+</dialog>
 
 <div class="mt-auto md:hidden">
   <MobileMenuFooter />

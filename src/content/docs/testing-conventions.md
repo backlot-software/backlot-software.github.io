@@ -1,28 +1,47 @@
 ---
-title: Backlot.Testing README
+title: Backlot Testing Conventions
 ---
 
-This document defines the structure and conventions for tests in `Backlot.Testing`.
+This document defines the testing conventions for the Backlot framework.
 
-The goal is to keep the test suite predictable, maintainable and useful as documentation.
+The goal is to keep tests predictable, maintainable and useful as documentation of Backlot behaviour.
 
-### Adding a new test
+## TL;DR
+
+- **Test organisation:** Tests are organised by the behaviour they verify. Method-focused tests mirror the Backlot project structure, broader developer workflows belong under `UseCases/`, and tests requiring real external infrastructure belong under `Integration/`.
+- **Naming conventions:** Method-focused tests use `MethodName_StateUnderTest_ExpectedBehavior`. Use-case tests follow `Given..._When..._Then...` naming and document the underlying user story. Every test method includes a short XML summary.
+- **Test structure:** Use Arrange, Act, Assert (AAA) consistently, with NUnit constraint-based assertions.
+- **DAMP principle:** Prioritize readability, clarity and fixture independence over avoiding duplication. Define descriptive, minimal test models and fixture-specific functionality locally by default.
+- **Test environment:** Use Backlot.Testing.Defaults when a Backlot environment is required. Configure only what is needed to verify the behaviour.
+- **Test coverage:** Derive meaningful test cases from the contract using techniques such as equivalence partitioning, boundary value analysis and decision tables.
+
+For practical instructions, start with [Adding a new test].
+
+## Adding a new test
 
 Before adding a test:
 
-1. Identify the Backlot behaviour or developer use case being verified and decide the appropriate test type using [Deciding Where a Test Belongs](#3-deciding-where-a-test-belongs).
-2. Identify meaningful test cases using the contract, equivalence partitions, boundaries or condition combinations. See [Identifying Test Cases](#63-identifying-test-cases).
-3. Place the test in the correct folder and namespace using the [Proposed Project Structure](#2-proposed-project-structure).
-4. Follow the applicable [Naming Conventions](#4-naming-conventions)
-5. Implement the test using [Arrange, Act, Assert](#5-arrange-act-assert) and follow the [Do's and Don'ts](#6-dos-and-donts).
+1. Identify the behaviour or developer use case being verified.
+2. Derive meaningful test cases from the expected contract.
+   See [Identifying test cases](#73-identifying-test-cases).
+3. Determine the appropriate test type and location.
+   See [Deciding where a test belongs](#3-deciding-where-a-test-belongs).
+   Prefer an existing fixture when it already covers the same behaviour.
+4. Follow the [Naming conventions](#4-naming-conventions).
+5. Configure the required environment using
+   [Test environment setup](#5-test-environment-setup).
+6. Define test models and supporting functionality according to
+   [Test models and infrastructure](#test-models-and-infrastructure).
+7. Implement the test using
+   [Arrange, Act, Assert](#6-arrange-act-assert).
 
-## 1\. Test organisation
+# 1\. Test organisation
 
 Tests are organised by the behaviour they are intended to verify, not by Backlot components that execute during the test.
 
 There are three main types of tests:
 
-### Method-focused tests
+## Method-focused tests
 
 A method-focused test verifies the contract or behaviour of one Backlot method.
 
@@ -52,7 +71,7 @@ public class Execute
 }
 ```
 
-### Use-case tests
+## Use-case tests
 
 Use-case tests describe a realistic workflow or behaviour from the perspective of a Backlot user/developer. They may deliberately combine multiple public Backlot behaviours, such as role presentation, scenarios, persistence, relations or serialization.
 
@@ -67,7 +86,7 @@ They are organised by capability or use case rather than by a single Backlot cla
 
 Examples of existing areas that fit this category include complex actor handling, optional role resolution (NullAllowed) and transformations.
 
-### Integration tests
+## Integration tests
 
 `Integration/` is reserved for tests that intentionally depend on real external infrastructure, for example:
 
@@ -76,7 +95,9 @@ Examples of existing areas that fit this category include complex actor handling
 - a real filesystem;
 - external services.
 
-## 2\. Proposed project structure
+Using multiple Backlot components, dependency injection or in-memory repositories does not make a test an integration test.
+
+# 2\. Project structure
 
 ```text
 Backlot.Testing/
@@ -93,31 +114,110 @@ Backlot.Testing/
 │           └── Method.cs
 │
 ├── UseCases/
-│   ├── <Workflow/UseCase>/
-│   │   └── <UseCaseName>.cs
-│   └── ...
+│   └── <Capability/Feature>/
+│       ├── <GoalOne>.cs
+│       ├── <GoalTwo>.cs
+│       ├── Roles/
+│       ├── Scenarios/
+│       └── Helpers/
 │
 ├── Shared/
 │   ├── Bootstrap/
-│   ├── Builders/
+│   ├── Directors/
 │   ├── Fakes/
-│   ├── Scenarios/
-│   ├── Stubs/
-│   ├── TestData/
-│   └── TestModels/
+│   └── Stubs/
 │
 └── Integration/
 ```
 
 Namespaces follow the folder structure.
 
-Only place code in `Shared` when it is genuinely reused or represents reusable test infrastructure. Scenario-specific setup should remain close to the tests that use it.
+## Test models and infrastructure
 
-## 3\. Deciding where a test belongs
+Follow the [DAMP principle (Descriptive and Meaningful Phrases)](https://testing.googleblog.com/2019/12/testing-on-toilet-tests-too-dry-make.html)
+when writing tests. Prioritize readability, clarity and fixture
+independence over avoiding code duplication.
+
+### Test models
+
+- Define test models locally by default, at the bottom of the fixture in a `#region Test Models` block.
+- Use descriptive names that communicate their purpose within the tested behaviour.
+- Include only the properties, interfaces and behaviour required by the fixture.
+- Keep relevant test inputs and values visible in the Arrange section.
+- Accept duplication when it keeps fixtures independent and readable.
+
+### Fixture-specific functionality
+
+Keep custom Directors, scenarios, helpers, fakes and stubs specific to the tested behaviour within their owning fixture.
+
+Use descriptive regions to organise supporting functionality where needed, for example:
+
+- `#region Fixture Specific Scenarios`
+- `#region Fixture Specific Custom Directors`
+- `#region Test Helpers`
+
+### Feature-specific shared functionality
+
+Related use-case fixtures may share test models and supporting functionality when they represent a genuinely common requirement
+of that feature. Keep these implementations within the feature directory, using descriptive subfolders such as `Roles`, `Scenarios` or `Helpers`.
+
+Introduce fixture-local variants instead of extending shared
+implementations to satisfy individual fixture requirements.
+
+### Shared infrastructure
+
+Reserve `Shared/` for generally reusable, fixture-independent
+test infrastructure, such as environment setup, custom Directors,
+fakes, repository stubs and infrastructure helpers.
+
+Shared infrastructure must not depend on fixture-local test models
+or contain feature-specific behaviour.
+
+Only extract functionality when sharing improves clarity and
+maintainability without hiding important test conditions.
+
+### Fixture stucture example
+
+```c#
+public class ExampleFixture
+{
+    #region Backlot Test Environment Setup
+
+    // Environment configuration
+
+    #endregion
+
+    // Test methods
+
+    #region Fixture Specific Scenarios
+
+    // Scenarios required by this fixture
+
+    #endregion
+
+    #region Fixture Specific Custom Directors
+
+    // Directors required by test environment setup
+
+    #endregion
+
+    #region Test Models
+
+    // Models required by this fixture
+
+    #endregion
+}
+```
+
+# 3\. Deciding where a test belongs
 
 Use the following decision tree to determine where a test belongs based on its infrastructure dependencies and intended behaviour.
 
 ```mermaid
+---
+config:
+    theme: redux-dark
+---
 flowchart TD
     A[Start] --> B{Requires real external infrastructure?}
     B -->|No| I{Focused on single Backlot class and method?}
@@ -136,11 +236,11 @@ flowchart TD
 
 ```
 
-## 4\. Naming Conventions
+# 4\. Naming Conventions
 
-### 4.1\. Method-focused test conventions
+## 4.1. Method-focused test conventions
 
-#### File and fixture naming
+### File and fixture naming
 
 The Backlot class is represented by a folder.
 
@@ -162,7 +262,7 @@ public class GetRoleName
 }
 ```
 
-#### Test method naming
+### Test method naming
 
 Use:
 
@@ -181,11 +281,11 @@ Presents_AnonymousActor_ReturnsJsonProxy()
 
 Names must describe the current behaviour of the system. Avoid vague names such as `Example`, `Debugging` or names that no longer match the assertion.
 
-### 4.2\. Use-case test conventions
+## 4.2. Use-case test conventions
 
 A use-case fixture represents one clear developer/user goal.
 
-#### User story
+### User story
 
 Document the use case at the top of the fixture using:
 
@@ -210,7 +310,7 @@ public class OptionalRelatedRole
 
 The user story explains why the fixture exists. It should describe behaviour from the consumer's perspective rather than implementation details.
 
-#### Scenario naming (Gherkin)
+### Scenario naming (Gherkin)
 
 Each individual test represents a scenario using **Given** / **When** / **Then**.
 
@@ -232,36 +332,78 @@ GivenPersistedRelatedRole_WhenScenarioIsPlayed_ThenRelatedRoleIsResolved()
 
 Keep the name focused on the behaviour. If a scenario needs multiple unrelated `And` clauses to explain the expected result, consider whether it should be split into separate tests.
 
-#### Gherkin and AAA
+### Gherkin and AAA
 
 **Given** / **When** / **Then** describes the scenario from a behavioural perspective.
 
-**AAA** remains the code structure used to implement the test. See [Arrange, Act, Assert](#5-arrange-act-assert).
+**AAA** remains the code structure used to implement the test. See [Arrange, Act, Assert](#6-arrange-act-assert).
 
-### 4.3\. Terminology
+## 4.3. Test method documentation
+
+Add a short XML `<summary>` to each test method describing the
+contract or condition being verified.
+
+This applies to method-focused, use-case and integration tests.
+
+## 4.4. Terminology
 
 Use the following terminology consistently:
 
 - **Dummy:** only fills a required parameter; its behaviour is not used. A Backlot example is an unconfigured `Substitute.For<IConfigurationManager>()` passed to a test Director when configuration behaviour is irrelevant to the test.
 - **Fake:** a simplified but working implementation. `MemoryPersistedRoleRepository` and `MemoryRelationRepository` are good Backlot examples: they provide real repository behaviour in memory without an external database.
-- **Stub:** returns predefined values needed to drive a test. `ConfigStub` returns fixed configuration values, while `PersistedRoleRepositoryStub` can be configured through `SetTryGet` and `TryGetOutRole` to simulate an existing or missing persisted role.
-- **Mock:** is used when the interaction with a dependency is itself part of the behaviour being verified. For example, when testing that a workflow creates a relation, an `IRelationRepository` NSubstitute can be verified with `Received(1)`.
-
-Example mock interaction:
-
-```csharp
-var relations = Substitute.For<IRelationRepository>();
-
-// Act
-await sut.Execute(...);
-
-// Assert
-await relations.Received(1).Add(Arg.Any<Relation>());
-```
+- **Stub:** returns predefined values needed to drive a test.
+- **Mock:** is used when the interaction with a dependency is itself part of the behaviour being verified.
 
 Use NSubstitute when an interaction-verifying mock is appropriate. Prefer a simple concrete fake/stub when it makes the test easier to understand.
 
-## 5\. Arrange, Act, Assert
+# 5\. Test Environment Setup
+
+Use `Backlot.Testing.Defaults` when a test requires a Backlot environment. The package provides reusable initialization, default services and configurable test infrastructure.
+
+Prefer the default setup unless the test requires custom behaviour.
+
+```csharp
+Initialize.BuildApp(builder =>
+    builder.ConfigureBacklot());
+```
+
+When customization is required:
+
+- **settings:** Provide test-specific configuration values.
+- **configureContainer:** Register or override services.
+- **Custom Director:** Extend `FakeDefaultDirector` for feature-specific registrations or initialization behaviour.
+
+Configure only the services and behaviour required by the fixture
+and keep runtime state isolated between tests.
+
+Place custom Directors and supporting functionality according to the [Test models and infrastructure](#test-models-and-infrastructure) conventions.
+
+See the `Backlot.Testing.Defaults` README for configuration examples and customization instructions.
+
+Keep fixture-specific environment configuration at the top of
+the fixture in a `#region Backlot Test Environment Setup` block.
+
+When all tests require the same environment, use NUnit's `[SetUp]`:
+
+```csharp
+#region Backlot Test Environment Setup
+
+[SetUp]
+public void Setup()
+{
+    Initialize.BuildApp(builder =>
+        builder.ConfigureBacklot());
+}
+
+#endregion
+```
+
+When tests require different environments, define descriptive
+setup methods ending in `Setup`, such as `DefaultSetup` or
+`AliasSetup`. Call the appropriate setup method in the Arrange
+section of the test.
+
+# 6\. Arrange, Act, Assert
 
 Use simple AAA comments:
 
@@ -289,9 +431,9 @@ public void GetRoleName_InterfaceStartingWithI_ReturnsNameWithoutPrefix()
 
 A test normally has one central Act. A broader user-story/use-case test may require multiple calls when those calls together represent one workflow.
 
-For exception tests, Act and Assert may be combined. See [Async Tests](#62-async-tests) for an example of testing asynchronous exceptions.
+For exception tests, Act and Assert may be combined. See [Async Tests](#72-async-tests) for an example of testing asynchronous exceptions.
 
-### 5.1\. Assertions
+## 6.1. Assertions
 
 Use NUnit constraint syntax consistently:
 
@@ -327,20 +469,21 @@ Assert.Multiple(() =>
 
 `Assert.Multiple` should not be used to combine unrelated behaviours in one test.
 
-## 6\. Do's and Don'ts
+# 7\. Do's and Don'ts
 
-### 6.1\. General guidelines
+## 7.1. General guidelines
 
 - Test one clear behaviour per test.
-- Keep setup as small as reasonably possible.
-- Keep test data deterministic.
+- Keep setup minimal and test data deterministic.
+- Reuse `Backlot.Testing.Defaults` for Backlot environment setup instead of duplicating initialization and shared infrastructure.
+- Prefer readable, independent fixtures over avoiding duplication.
+- Share functionality only when it improves clarity and maintainability.
+- Keep important test inputs and conditions visible.
 - Do not keep debug tests, commented-out assertions or obsolete test code.
 - Comments should explain why something is required, not repeat what the code already says.
 - Tests should be readable as documentation of current Backlot behaviour.
-- Shared helpers should reduce duplication without hiding the state being tested.
-- New tests should follow these conventions. Existing tests can be migrated incrementally while the test suite is restructured.
 
-### 6.2\. Async tests
+## 7.2. Async tests
 
 Async Backlot behaviour should be tested using `async Task` and `await`.
 
@@ -357,25 +500,40 @@ Blocking an asynchronous call makes the test harder to read, can hide the origin
 Do not use manual `try/catch` with `Assert.Pass()` or `Assert.Fail()` to test expected exceptions. This adds unnecessary control flow and makes it easier for a test to pass or fail for the wrong reason.
 When testing an expected exception, use NUnit's Assert.ThrowsAsync, which handles the asynchronous delegate internally.
 
-Use NUnit's async exception assertions:
+Use `Assert.Throws<T>` for synchronous exceptions and
+`Assert.ThrowsAsync<T>` for asynchronous exceptions.
+
+The usage of `Assert.ThrowsAsync<T>` depends on the NUnit version.
+
+**NUnit 4 and earlier:**
 
 ```csharp
 // Act & Assert
 var exception = Assert.ThrowsAsync<PermissionControlException>(
     async () => await repository.Persist(role));
-
-Assert.That(exception.Message, Does.Contain("permissions"));
 ```
 
-This keeps the expected exception type explicit and preserves the original asynchronous behaviour.
+**NUnit 5:**
 
-### 6.3\. Identifying test cases
+```csharp
+// Act & Assert
+var exception = await Assert.ThrowsAsync<PermissionControlException>(
+    async () => await repository.Persist(role));
+```
 
-Do not invent input variations arbitrarily. Derive test cases from the contract and the meaningful input categories supported by the code.
+Keep only the operation being verified inside the assertion delegate.
+
+Assert exception messages or properties when they are part of
+the expected contract.
+
+## 7.3. Identifying test cases
+
+Derive test cases from the contract and the meaningful input categories supported by the code. Consider successful outcomes, failure conditions and relevant
+side effects.
 
 Use the following techniques where appropriate:
 
-#### Equivalence partitioning
+### Equivalence partitioning
 
 Group inputs that represent meaningfully different supported behaviours and choose representative cases from each group.
 
@@ -389,11 +547,11 @@ For example, actor representation can be relevant to Backlot behaviour. Backlot 
 
 Only test all representations when the representation is part of the behaviour being verified. Do not repeat the complete actor matrix for every method without a reason.
 
-#### Boundary value analysis
+### Boundary value analysis
 
 For ranges, limits, counts or similar constraints, test meaningful boundaries rather than many arbitrary values.
 
-#### Decision tables
+### Decision tables
 
 When behaviour depends on a combination of conditions, define the relevant combinations before implementing the tests.
 

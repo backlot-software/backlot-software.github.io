@@ -29,6 +29,10 @@ jobs:
         uses: actions/checkout@v7
       - name: Install, build, and upload your site
         uses: withastro/action@v6
+        env:
+          # Repository variables; baked in at build time, so re-run this workflow after changing one.
+          PUBLIC_AI_ENABLED: ${{ vars.PUBLIC_AI_ENABLED }}
+          PUBLIC_NOUSAI_PROXY_URL: ${{ vars.PUBLIC_NOUSAI_PROXY_URL }}
 
   deploy:
     needs: build
