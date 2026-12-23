@@ -41,6 +41,19 @@ To work on the documentation locally, you need to have Node.js, npm, and Git ins
 4.  **Preview the site:**
     Open your browser and navigate to `http://localhost:4321`.
 
+### AI Features
+
+AI search and chat are configured with environment variables. Set them in `.env` locally (see `.env.example`), and as
+GitHub repository variables (**Settings → Secrets and variables → Actions → Variables**) for the deployed site.
+
+| Variable                  | Description                                                               |
+| ------------------------- | ------------------------------------------------------------------------- |
+| `PUBLIC_AI_ENABLED`       | Set to `false` to switch off AI search and chat. On when unset.           |
+| `PUBLIC_NOUSAI_PROXY_URL` | Base URL of the NousAI proxy. AI search and chat are also off when unset. |
+
+GitHub Pages only serves static files, so the values are fixed at build time. After changing a repository variable,
+re-run the _Deploy to GitHub Pages_ workflow. Both values are visible to visitors, so never put a secret in them.
+
 ## How to Collaborate
 
 We welcome contributions to improve the Backlot documentation! To contribute, please follow these steps:
